@@ -224,7 +224,7 @@ def evaluate_detailed(
         save_progress(progress_file, fname, idx)
 
     logger.info(f"Detailed evaluation done ({processed} examples) → {detailed_csv}")
-gpt
+
 # === Sequential Batch + Interim CSV ===
 def process_batches(
     client,
@@ -300,8 +300,8 @@ def process_batches(
                 ma = answers.get(eid)
                 if ma is None:
                     continue
-                corr = answer_map[job['custom_id']]['correct']
-                ic = (['A','B','C'].index(ma) == ['A','B','C'].index(corr))
+                corr = 'ABC'[int(answer_map[job['custom_id']]['example']['label'])]
+                ic = (ma == corr)
                 rows.append({
                     'example_id': eid,
                     'model_choice': ma,
@@ -351,7 +351,8 @@ def main():
         args.batch_size, is_urdu, interim_csv, answer_map, args.model
     )
 
-    model_answers = {cid.split(':')[-1]: info['correct'] for cid, info in answer_map.items()}
+    raw = pd.read_csv(interim_csv, dtype=str, keep_default_na=False)
+    model_answers = dict(zip(raw['example_id'], raw['model_choice']))
     evaluate_detailed(data_dir, detailed_csv, progress_file, model_answers)
 
 if __name__ == '__main__':
